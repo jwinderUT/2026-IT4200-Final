@@ -55,6 +55,9 @@ POKEMON = [
     {"id": 149, "name": "Dragonite", "types": ["Dragon", "Flying"], "hp": 91, "attack": 134, "defense": 95, "speed": 80, "evolves_to": None},
     {"id": 150, "name": "Mewtwo", "types": ["Psychic"], "hp": 106, "attack": 110, "defense": 90, "speed": 130, "evolves_to": None},
     {"id": 151, "name": "Mew", "types": ["Psychic"], "hp": 100, "attack": 100, "defense": 100, "speed": 100, "evolves_to": None},
+    {"id": 495, "name": "Snivy", "types": ["Grass"], "hp": 45, "attack": 45, "defense": 55, "speed": 63, "evolves_to": 496},
+    {"id": 496, "name": "Servine", "types": ["Grass"], "hp": 60, "attack": 60, "defense": 75, "speed": 83, "evolves_to": 497},
+    {"id": 497, "name": "Serperior", "types": ["Grass"], "hp": 75, "attack": 75, "defense": 95, "speed": 113, "evolves_to": None},
 ]
 
 

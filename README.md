@@ -41,3 +41,12 @@ pytest
 | GET | `/random` | A random Pokemon |
 | GET | `/battle?first=<id>&second=<id>` | Compare two Pokemon by stat total |
 | POST | `/pokemon` | Add a Pokemon |
+
+
+
+
+CHANGELOG:
+1 - Added semantic versioning to previous commits
+2 - Added tests for duplicate towns across regions and that towns have no stray whitespace
+3 - created GitHub workflow to automate tag creation and enforce formatting in commit messages.
+4 - added data for the objectively best pokemon line to app.py
