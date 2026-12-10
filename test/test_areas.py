@@ -31,3 +31,15 @@ def test_get_area_not_found(client):
     response = client.get("/areas/Orre")
     assert response.status_code == 404
     assert "error" in response.get_json()
+    
+
+def test_no_duplicate_towns_across_regions():
+    all_towns = [town for area in AREAS for town in area["towns"]]
+    duplicates = {t for t in all_towns if all_towns.count(t) > 1}
+    assert not duplicates, f"Towns in more than one region: {duplicates}"
+    
+
+def test_town_names_have_no_stray_whitespace():
+    for area in AREAS:
+        for town in area["towns"]:
+            assert town == town.strip() and town, repr(town)
