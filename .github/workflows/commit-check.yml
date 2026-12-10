@@ -1,0 +1,39 @@
+name: Commit message check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  commit-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check PR title and commit messages
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(major|minor|patch)\b'
+          bad=0
+
+          # The PR title becomes the commit message on a squash merge.
+          if ! printf '%s\n' "$TITLE" | grep -qiE "$pattern"; then
+            echo "::error::PR title must start with major, minor, or patch: $TITLE"
+            bad=1
+          fi
+
+          while IFS= read -r line; do
+            sha="${line%% *}"
+            msg="${line#* }"
+            if ! printf '%s\n' "$msg" | grep -qiE "$pattern"; then
+              echo "::error::Commit $sha must start with major, minor, or patch: $msg"
+              bad=1
+            fi
+          done < <(git log --no-merges --format='%h %s' "$BASE..$HEAD")
+
+          exit $bad

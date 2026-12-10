@@ -1,0 +1,70 @@
+name: Version tag
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out next version
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          last=$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)
+          if [ -n "$last" ]; then
+            range="$last..HEAD"
+          else
+            # No tag yet: start from 3.1.0 and look only at this push.
+            last="3.1.0"
+            range="$BEFORE..HEAD"
+          fi
+
+          subjects=$(git log --no-merges --format=%s "$range")
+
+          # The largest bump among the new commits wins.
+          if grep -qiE '^major\b' <<<"$subjects"; then
+            bump=major
+          elif grep -qiE '^minor\b' <<<"$subjects"; then
+            bump=minor
+          elif grep -qiE '^patch\b' <<<"$subjects"; then
+            bump=patch
+          else
+            echo "No major/minor/patch commits since $last; nothing to tag."
+            echo "next=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          IFS=. read -r major minor patch <<<"$last"
+          case "$bump" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+
+          next="$major.$minor.$patch"
+          echo "$last -> $next ($bump)"
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Create and push tag
+        if: steps.version.outputs.next != ''
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$NEXT" -m "Release $NEXT"
+          git push origin "$NEXT"
