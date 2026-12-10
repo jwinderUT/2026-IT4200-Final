@@ -85,7 +85,8 @@ def list_pokemon():
     type_filter = request.args.get("type")
     results = POKEMON
     if type_filter:
-        results = [p for p in POKEMON if p["types"][0].lower() == type_filter.lower()]
+        wanted = type_filter.lower()
+        results = [p for p in POKEMON if any(t.lower() == wanted for t in p["types"])]
     return jsonify({"count": len(results), "pokemon": results})
 
 

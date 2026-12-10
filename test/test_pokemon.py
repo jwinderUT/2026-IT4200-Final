@@ -26,6 +26,12 @@ def test_filter_by_type_includes_secondary_types(client):
     assert "Gengar" in names
     assert "Bulbasaur" in names
     assert "Beedrill" in names
+    
+
+def test_type_filter_matches_secondary_type(client):
+    names = [p["name"] for p in client.get("/pokemon?type=Flying").get_json()["pokemon"]]
+    assert "Charizard" in names
+    assert "Pidgey" in names
 
 
 def test_filter_by_missing_type_returns_empty(client):
